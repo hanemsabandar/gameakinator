@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧙 AKINATOR · tebak karakter</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0b1f2e 0%, #1c3b4e 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .game-container {
+            background: #1c4355;
+            padding: 30px 25px 35px 25px;
+            border-radius: 70px 70px 50px 50px;
+            box-shadow: 0 20px 30px #07161f, inset 3px 3px 15px #5e93a8, inset -5px -5px 12px #0d2a35;
+            border: 4px solid #2f687e;
+            max-width: 700px;
+            width: 100%;
+        }
+        .akinator-panel {
+            background: #154654;
+            border-radius: 55px 55px 40px 40px;
+            padding: 20px;
+            box-shadow: inset 0 0 0 3px #31748b, inset 0 0 25px #0a2f3b;
+        }
+        h1 {
+            margin: 0 0 10px 0;
+            font-weight: 800;
+            font-size: 2.8rem;
+            text-align: center;
+            color: #fbe69b;
+            text-shadow: 5px 5px 0 #235f60, 7px 7px 0 #0d3f40;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #bcdbe3;
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            font-style: italic;
+            background: #1e5668a8;
+            padding: 8px 20px;
+            border-radius: 40px;
+            backdrop-filter: blur(2px);
+        }
+        .genie-avatar {
+            font-size: 5rem;
+            text-align: center;
+            filter: drop-shadow(8px 12px 0 #083138);
+            margin: 5px 0 10px;
+        }
+        .question-box {
+            background: #1f6072;
+            border-radius: 50px;
+            padding: 20px 25px;
+            box-shadow: inset 0 0 0 4px #3994ad, 0 12px 0 #06323d;
+            margin: 20px 0 25px;
+        }
+        .question-text {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #fffbdd;
+            text-align: center;
+            line-height: 1.3;
+            text-shadow: 3px 3px 0 #194b51;
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .answer-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 25px 0 15px;
+        }
+        .answer-btn {
+            background: #fddfa5;
+            border: none;
+            padding: 18px 28px;
+            border-radius: 50px 12px 50px 12px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #13453a;
+            box-shadow: 0 8px 0 #9e763b, 0 10px 20px black;
+            cursor: pointer;
+            transition: 0.07s;
+            border: 3px solid #ffe49e;
+            min-width: 130px;
+            flex: 1 0 auto;
+            max-width: 200px;
+        }
+        .answer-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #7a592b, 0 8px 16px black;
+        }
+        .progress-indicator {
+            background: #1d4a55;
+            border-radius: 40px;
+            padding: 10px 20px;
+            color: #e7f0c3;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: inset 0 0 0 3px #39808e;
+            margin: 20px 0 10px;
+        }
+        .guess-box {
+            background: #1b7388;
+            border-radius: 50px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: inset 0 0 0 4px #55b7cf, 0 10px 0 #044653;
+            margin-top: 15px;
+        }
+        .guess-title {
+            font-size: 1.8rem;
+            color: #ffecb3;
+            margin-bottom: 10px;
+        }
+        .guess-name {
+            font-size: 3.2rem;
+            font-weight: 800;
+            color: #fef9d7;
+            text-shadow: 4px 4px 0 #146b6b;
+            margin: 15px 0;
+        }
+        .guess-img {
+            font-size: 5rem;
+        }
+        .final-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        .final-btn {
+            background: #b6c9d1;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 40px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #023b44;
+            box-shadow: 0 6px 0 #546e7a, 0 8px 16px black;
+            cursor: pointer;
+            border: 2px solid #d6ecf5;
+            transition: 0.07s;
+            min-width: 150px;
+        }
+        .final-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #3f535c, 0 6px 12px black;
+        }
+        .reset-btn {
+            background: #fcc87a;
+            box-shadow: 0 6px 0 #9e6d38;
+            color: #14382e;
+        }
+        .message {
+            font-size: 1.3rem;
+            color: #f2e9b6;
+            text-align: center;
+            margin-top: 20px;
+            background: #17505e77;
+            padding: 10px;
+            border-radius: 30px;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="akinator-panel">
+        <h1>AKINATOR</h1>
+        <div class="subtitle">pikirkan seorang karakter, aku akan menebaknya!</div>
+        <div class="genie-avatar">🧞🔮</div>
+
+        <!-- area pertanyaan (default) -->
+        <div id="questionArea">
+            <div class="question-box">
+                <div class="question-text" id="questionDisplay">Apakah karakter ini nyata?</div>
+            </div>
+            <div class="answer-buttons" id="answerButtons">
+                <!-- JS akan inject tombol -->
+            </div>
+        </div>
+
+        <!-- progress -->
+        <div class="progress-indicator" id="progressDisplay">pertanyaan: 1 / 10</div>
+
+        <!-- area hasil tebakan (disembunyikan awal) -->
+        <div id="resultArea" style="display: none;">
+            <div class="guess-box">
+                <div class="guess-title">🎯 aku punya tebakan!</div>
+                <div class="guess-img" id="guessEmoji">🤔</div>
+                <div class="guess-name" id="guessName">Karakter</div>
+                <div class="guess-title" style="font-size:1.4rem;">apakah ini karaktermu?</div>
+            </div>
+            <div class="final-buttons">
+                <button class="final-btn" id="yesFinalBtn">✅ YA, benar!</button>
+                <button class="final-btn" id="noFinalBtn">❌ bukan, coba lagi</button>
+                <button class="final-btn reset-btn" id="resetFromResult">🔄 main lagi</button>
+            </div>
+        </div>
+
+        <!-- pesan bawah -->
+        <div id="messageDisplay" class="message">✨ pikirkan karakter... jawab pertanyaanku</div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ========== DATABASE KARAKTER ==========
+        // Setiap karakter: { name, emoji, atribut }
+        const characters = [
+            { name: 'Doraemon', emoji: '🐱', atribut: { nyata: false, fiksi: true, kartun: true, jepang: true, punya_kantong: true, robot: true, biru: true, hewan: false, manusia: false } },
+            { name: 'SpongeBob', emoji: '🧽', atribut: { nyata: false, fiksi: true, kartun: true, amerika: true, kuning: true, tinggal_di_laut: true, spons: true, bekerja: true } },
+            { name: 'Albert Einstein', emoji: '👨‍🔬', atribut: { nyata: true, fiksi: false, ilmuwan: true, jerman: true, rambut_putih: true, pria: true, manusia: true, jenius: true } },
+            { name: 'Michael Jackson', emoji: '👨‍🎤', atribut: { nyata: true, fiksi: false, penyanyi: true, amerika: true, pria: true, manusia: true, pop_star: true, meninggal: true } },
+            { name: 'Harry Potter', emoji: '⚡', atribut: { nyata: false, fiksi: true, penyihir: true, inggris: true, pria: true, manusia: true, kacamata: true, anak_yatim: true } },
+            { name: 'Pikachu', emoji: '⚡🐭', atribut: { nyata: false, fiksi: true, kartun: true, jepang: true, kuning: true, listrik: true, pokemon: true, hewan: true } },
+            { name: 'Soekarno', emoji: '🇮🇩', atribut: { nyata: true, fiksi: false, presiden: true, indonesia: true, pria: true, manusia: true, proklamator: true, nasionalis: true } },
+            { name: 'Mickey Mouse', emoji: '🐭', atribut: { nyata: false, fiksi: true, kartun: true, amerika: true, hitam_putih: false, tikus: true, disney: true, hewan: true } },
+            { name: 'Sherlock Holmes', emoji: '🔍', atribut: { nyata: false, fiksi: true, detektif: true, inggris: true, pria: true, manusia: true, cerdas: true, pipa: true } },
+            { name: 'Goku', emoji: '🐉', atribut: { nyata: false, fiksi: true, anime: true, jepang: true, pria: true, saiyan: true, kuat: true, rambut_merah: false } },
+            { name: 'Elon Musk', emoji: '🚀', atribut: { nyata: true, fiksi: false, pengusaha: true, amerika: true, pria: true, manusia: true, kaya: true, teknologi: true } },
+            { name: 'Putri Duyung', emoji: '🧜‍♀️', atribut: { nyata: false, fiksi: true, putri: true, laut: true, wanita: true, manusia_setengah: true, dongeng: true, ekor_ikan: true } },
+            { name: 'Batman', emoji: '🦇', atribut: { nyata: false, fiksi: true, pahlawan: true, amerika: true, pria: true, manusia: true, kaya: true, kelelawar: true } },
+            { name: 'Mona Lisa', emoji: '🎨', atribut: { nyata: true, fiksi: false, lukisan: true, wanita: true, manusia: true, italia: true, tersenyum: true, karya_seni: true } },
+            { name: 'Shrek', emoji: '👹', atribut: { nyata: false, fiksi: true, ogre: true, hijau: true, pria: true, rawa: true, kartun: true, suara_berat: true } }
+        ];
+
+        // ========== PERTANYAAN DAN ATRIBUT ==========
+        // Daftar pertanyaan (atribut biner)
+        const questions = [
+            { text: 'Apakah karakter ini NYATA? (manusia sungguhan)', attr: 'nyata' },
+            { text: 'Apakah karakter ini FIKSI? (imajinasi)', attr: 'fiksi' },
+            { text: 'Apakah karakter ini dari KARTUN/ANIME?', attr: 'kartun' },
+            { text: 'Apakah karakter ini dari JEPANG?', attr: 'jepang' },
+            { text: 'Apakah karakter ini dari AMERIKA?', attr: 'amerika' },
+            { text: 'Apakah karakter ini PRIA?', attr: 'pria' },
+            { text: 'Apakah karakter ini WANITA?', attr: 'wanita' },
+            { text: 'Apakah karakter ini MANUSIA?', attr: 'manusia' },
+            { text: 'Apakah karakter ini HEWAN?', attr: 'hewan' },
+            { text: 'Apakah karakter ini PAHLAWAN/SUPERHERO?', attr: 'pahlawan' },
+            { text: 'Apakah karakter ini PENYANYI?', attr: 'penyanyi' },
+            { text: 'Apakah karakter ini ILMUWAN?', attr: 'ilmuwan' },
+            { text: 'Apakah karakter ini KAYA?', attr: 'kaya' },
+            { text: 'Apakah karakter ini PENGUSAHA?', attr: 'pengusaha' },
+            { text: 'Apakah karakter ini PRESIDEN?', attr: 'presiden' },
+            { text: 'Apakah karakter ini DETEKTIF?', attr: 'detektif' },
+            { text: 'Apakah karakter ini PENYIHIR?', attr: 'penyihir' },
+            { text: 'Apakah karakter ini berasal dari INDONESIA?', attr: 'indonesia' },
+            { text: 'Apakah karakter ini berwarna KUNING?', attr: 'kuning' },
+            { text: 'Apakah karakter ini berwarna BIRU?', attr: 'biru' },
+            { text: 'Apakah karakter ini berwarna HIJAU?', attr: 'hijau' },
+            { text: 'Apakah karakter ini memiliki KUMIS?', attr: 'kumis' },
+            { text: 'Apakah karakter ini memakai KACAMATA?', attr: 'kacamata' },
+        ];
+
+        // State permainan
+        let possibleCharacters = [];       // karakter yang tersisa
+        let currentQuestionIndex = 0;      // index pertanyaan yang akan diajukan
+        let askedQuestions = [];            // atribut yang sudah ditanyakan
+        let gamePhase = 'question';         // 'question' atau 'result'
+        let currentGuess = null;             // karakter yang ditebak
+
+        // DOM elements
+        const questionDisplay = document.getElementById('questionDisplay');
+        const answerButtonsDiv = document.getElementById('answerButtons');
+        const progressDisplay = document.getElementById('progressDisplay');
+        const questionArea = document.getElementById('questionArea');
+        const resultArea = document.getElementById('resultArea');
+        const messageDisplay = document.getElementById('messageDisplay');
+        const guessName = document.getElementById('guessName');
+        const guessEmoji = document.getElementById('guessEmoji');
+        const yesFinalBtn = document.getElementById('yesFinalBtn');
+        const noFinalBtn = document.getElementById('noFinalBtn');
+        const resetFromResult = document.getElementById('resetFromResult');
+        const resetBtn = document.getElementById('resetFromResult'); // tombol bawah juga
+
+        // Inisialisasi permainan baru
+        function initGame() {
+            possibleCharacters = [...characters];
+            currentQuestionIndex = 0;
+            askedQuestions = [];
+            gamePhase = 'question';
+            currentGuess = null;
+            renderQuestion();
+            showQuestionArea();
+            setMessage('🧠 Pikirkan karakter... jawab YA atau TIDAK');
+        }
+
+        // Tampilkan area pertanyaan, sembunyikan hasil
+        function showQuestionArea() {
+            questionArea.style.display = 'block';
+            resultArea.style.display = 'none';
+        }
+
+        // Tampilkan area hasil tebakan
+        function showResultArea(character) {
+            questionArea.style.display = 'none';
+            resultArea.style.display = 'block';
+            guessName.textContent = character.name;
+            guessEmoji.textContent = character.emoji || '🤔';
+            gamePhase = 'result';
+        }
+
+        // Render pertanyaan saat ini
+        function renderQuestion() {
+            if (possibleCharacters.length === 0) {
+                // tidak ada karakter cocok -> fallback
+                messageDisplay.textContent = '😵 Aku bingung, tidak ada karakter yang cocok. Coba lagi.';
+                // tampilkan karakter random?
+                possibleCharacters = [...characters]; // reset lembut
+            }
+
+            // Jika kemungkinan karakter <= 2, langsung tebak
+            if (possibleCharacters.length <= 2 && gamePhase !== 'result') {
+                // pilih karakter pertama sebagai tebakan
+                let tebakan = possibleCharacters[0] || characters[0];
+                makeGuess(tebakan);
+                return;
+            }
+
+            // cari pertanyaan yang belum ditanyakan dan atributnya ada di beberapa karakter
+            let questionObj = null;
+            for (let i = currentQuestionIndex; i < questions.length; i++) {
+                const q = questions[i];
+                if (!askedQuestions.includes(q.attr)) {
+                    // cek apakah atribut ini masih relevan (setidaknya 1 karakter punya)
+                    const anyTrue = possibleCharacters.some(c => c.atribut[q.attr] === true);
+                    const anyFalse = possibleCharacters.some(c => c.atribut[q.attr] === false);
+                    if (anyTrue && anyFalse) {
+                        questionObj = q;
+                        currentQuestionIndex = i;
+                        break;
+                    }
+                }
+            }
+
+            // jika tidak ada pertanyaan yang cocok, langsung tebak
+            if (!questionObj) {
+                // tebak karakter pertama
+                if (possibleCharacters.length > 0) {
+                    makeGuess(possibleCharacters[0]);
+                } else {
+                    makeGuess(characters[0]); // fallback
+                }
+                return;
+            }
+
+            // tampilkan pertanyaan
+            questionDisplay.textContent = questionObj.text;
+            progressDisplay.textContent = `pertanyaan: ${askedQuestions.length+1} / ~10`;
+
+            // buat tombol YA / TIDAK
+            answerButtonsDiv.innerHTML = '';
+            const yesBtn = document.createElement('button');
+            yesBtn.className = 'answer-btn';
+            yesBtn.textContent = '✅ YA';
+            yesBtn.addEventListener('click', () => handleAnswer(questionObj.attr, true));
+
+            const noBtn = document.createElement('button');
+            noBtn.className = 'answer-btn';
+            noBtn.textContent = '❌ TIDAK';
+            noBtn.addEventListener('click', () => handleAnswer(questionObj.attr, false));
+
+            answerButtonsDiv.appendChild(yesBtn);
+            answerButtonsDiv.appendChild(noBtn);
+        }
+
+        // Handle jawaban pertanyaan
+        function handleAnswer(attr, answer) {
+            // filter possibleCharacters berdasarkan jawaban
+            possibleCharacters = possibleCharacters.filter(c => c.atribut[attr] === answer);
+            askedQuestions.push(attr);
+
+            if (possibleCharacters.length === 0) {
+                // tidak ada yang cocok: reset atau kasih pesan
+                setMessage('❌ Tidak ada karakter cocok. Coba lagi.');
+                possibleCharacters = [...characters]; // reset biar gak error
+                askedQuestions = [];
+                currentQuestionIndex = 0;
+            }
+
+            // jika sisa <= 2, langsung tebak
+            if (possibleCharacters.length <= 2 && gamePhase !== 'result') {
+                makeGuess(possibleCharacters[0]);
+                return;
+            }
+
+            // lanjut ke pertanyaan berikutnya
+            currentQuestionIndex++; // increment agar tidak stuck di pertanyaan sama
+            renderQuestion();
+        }
+
+        // Munculkan tebakan
+        function makeGuess(character) {
+            if (!character) character = characters[0];
+            currentGuess = character;
+            showResultArea(character);
+            setMessage('🤞 Apakah ini karaktermu?');
+        }
+
+        // Tombol YA (tebakan benar)
+        function handleGuessCorrect() {
+            setMessage(`🎉 Yeay! Aku menebak ${currentGuess.name}! Aku jenius.`);
+            // tetap di result, tapi bisa main lagi
+        }
+
+        // Tombol TIDAK (tebakan salah)
+        function handleGuessWrong() {
+            // Hapus karakter tebakan dari possible, lalu lanjut tanya
+            if (currentGuess) {
+                possibleCharacters = possibleCharacters.filter(c => c.name !== currentGuess.name);
+            }
+            if (possibleCharacters.length === 0) {
+                setMessage('😕 Aku kalah. Ajari aku karakter baru? (demo terbatas)');
+                // reset permainan
+                initGame();
+                return;
+            }
+            // kembali ke mode tanya, lanjutkan dengan pertanyaan
+            gamePhase = 'question';
+            showQuestionArea();
+            // pastikan currentQuestionIndex tidak terlalu jauh
+            renderQuestion();
+        }
+
+        // Pesan bawah
+        function setMessage(msg) {
+            messageDisplay.textContent = msg;
+        }
+
+        // Reset penuh
+        function resetGame() {
+            initGame();
+        }
+
+        // Event listeners
+        yesFinalBtn.addEventListener('click', () => {
+            if (gamePhase === 'result') {
+                handleGuessCorrect();
+            }
+        });
+
+        noFinalBtn.addEventListener('click', () => {
+            if (gamePhase === 'result') {
+                handleGuessWrong();
+            }
+        });
+
+        resetFromResult.addEventListener('click', () => {
+            resetGame();
+        });
+
+        // tambahkan reset dari tombol bawah (sama saja)
+        document.querySelectorAll('.reset-btn').forEach(btn => {
+            btn.addEventListener('click', resetGame);
+        });
+
+        // Mulai game
+        initGame();
+    })();
+</script>
+</body>
+</html>
